@@ -933,16 +933,16 @@ wheels = [
 
 [[package]]
 name = "django-ical"
-version = "1.9.2"
+version = "1.10.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "django" },
     { name = "django-recurrence" },
     { name = "icalendar" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/e1/dc/70971de377f77c4f9f789a38b049b5fa239f1cfc6b671b0503971960f245/django-ical-1.9.2.tar.gz", hash = "sha256:44c9b6fa90d09f25e9ebaa91ed9eb007f079afbc23d6aac909cfc18188a8e90c", size = 30831, upload-time = "2023-06-12T15:22:54.015Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/28/c6/ee8b3acfd5cf7fb134852fb6cf9c1d00d58b46d71724178f1c2f6129663e/django_ical-1.10.0.tar.gz", hash = "sha256:a8ac07727e805f8f9fecea1991f8a3366b1d547faf77adb449da529949f09892", size = 32688, upload-time = "2026-11-21T21:25:03.93Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/05/3f/647857462fa4169cb855aaf14969a6843f3910a3781d7c17f18c460b0e08/django_ical-1.9.2-py3-none-any.whl", hash = "sha256:74a16bca05735f91a00120cad7250f3c3aa292a9f698a6cfdc544a922c11de70", size = 15494, upload-time = "2023-06-12T15:22:37.618Z" },
+    { url = "https://files.pythonhosted.org/packages/54/26/ca985c1c257867e549e3f0817ec10413901621e28b79816847bb8cc77ba5/django_ical-1.10.0-py3-none-any.whl", hash = "sha256:d28ea2b5f3126064424a5252e6d87826e8020d90f4e8e65d27ac6cc1ba5711be", size = 16349, upload-time = "2026-11-21T21:25:02.482Z" },
 ]
 
 [[package]]
