@@ -62,6 +62,33 @@ class Question(models.Model):
     def can_delete(self):
         return not self.questionnaire_set.exists() and not self.answer_set.exists()
 
+    def _choice_is_below_limit(
+        self, choice: dict, participation: AbstractParticipation, shift: Shift
+    ) -> bool:
+        if not choice["limit_answers"]:
+            return True
+
+        # TODO: Correctly handle answers from multiple choice questions (where Answer.answer is a list)
+        answers_for_choice = Answer.objects.filter(
+            ~models.Q(participation_id=participation.id),
+            participation__shift=shift,
+            question=self,
+            answer=choice["name"],
+        ).count()
+
+        return answers_for_choice < choice["max_answers"]
+
+    def _get_available_choice_names(
+        self, shift: Shift, participation: AbstractParticipation
+    ) -> list[str]:
+        # If the user wants to edit their saved answer, there is no associated shift. In this case, we return all choices
+        # pylint: disable=not-an-iterable
+        return [
+            choice["name"]
+            for choice in self.choices
+            if not shift or self._choice_is_below_limit(choice, participation, shift)
+        ]
+
     def _get_field_classes(self):
         match self.type:
             case self.Type.TEXT:
@@ -71,7 +98,7 @@ class Question(models.Model):
             case self.Type.MULTIPLE:
                 return forms.MultipleChoiceField, serializers.MultipleChoiceField
 
-    def _get_field_kwargs(self):
+    def _get_field_kwargs(self, shift: Shift, participation: AbstractParticipation):
         form_kwargs = {}
         serializer_kwargs = {}
 
@@ -94,7 +121,10 @@ class Question(models.Model):
             # We're intentionally using the plain `choice` as choice key and don't convert it into a slug or similar.
             # This is uncommon but seems to be the best solution with choices from (potentially changing) user input
             # pylint: disable=not-an-iterable
-            choices = [(choice, choice) for choice in self.choices]
+            choices = [
+                (choice_name, choice_name)
+                for choice_name in self._get_available_choice_names(shift, participation)
+            ]
             form_kwargs["choices"] = choices
             serializer_kwargs["choices"] = choices
 
@@ -113,7 +143,7 @@ class Question(models.Model):
         return form_kwargs, serializer_kwargs
 
     def _get_initial_answer(
-        self, participant: AbstractParticipant, participation: AbstractParticipation
+        self, shift: Shift, participant: AbstractParticipant, participation: AbstractParticipation
     ):
         """
         Restores answer from participation (when editing) or the user's saved answers (if local participant)
@@ -133,6 +163,7 @@ class Question(models.Model):
             initial = saved_answer.answer
 
         # Reset answer it does not match the question type
+        available_choice_names = self._get_available_choice_names(shift, participation)
         match self.type:
             case self.Type.TEXT:
                 if isinstance(initial, list):
@@ -146,7 +177,7 @@ class Question(models.Model):
                     else:
                         initial = None
 
-                if initial not in self.choices:
+                if initial not in available_choice_names:
                     # Reset answer if the option does not exist any more
                     initial = None
             case self.Type.MULTIPLE:
@@ -156,19 +187,19 @@ class Question(models.Model):
 
                 if isinstance(initial, list):
                     # Remove invalid answers if answers are set
-                    initial = [answer for answer in initial if answer in self.choices]
+                    initial = [answer for answer in initial if answer in available_choice_names]
 
         return initial
 
     def get_signup_form_field(
-        self, participant: AbstractParticipant, participation: AbstractParticipation
+        self, shift: Shift, participant: AbstractParticipant, participation: AbstractParticipation
     ):
-        initial = self._get_initial_answer(participant, participation)
+        initial = self._get_initial_answer(shift, participant, participation)
 
         field_name = self.get_form_slug()
 
         field_classes = self._get_field_classes()
-        field_kwargs = self._get_field_kwargs()
+        field_kwargs = self._get_field_kwargs(shift, participation)
 
         field = {
             "label": escape(self.question_text),
@@ -189,7 +220,7 @@ class Question(models.Model):
 
     def get_saved_answer_form_field(self):
         field_class = self._get_field_classes()[0]
-        field_kwargs = self._get_field_kwargs()[0]
+        field_kwargs = self._get_field_kwargs(None, None)[0]
 
         field_kwargs["label"] = _("Answer")
 
