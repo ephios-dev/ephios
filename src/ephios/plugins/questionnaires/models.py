@@ -1,3 +1,5 @@
+from collections import Counter
+
 from django import forms
 from django.db import models
 from django.utils.html import escape, format_html
@@ -62,31 +64,43 @@ class Question(models.Model):
     def can_delete(self):
         return not self.questionnaire_set.exists() and not self.answer_set.exists()
 
-    def _choice_is_below_limit(
-        self, choice: dict, participation: AbstractParticipation, shift: Shift
-    ) -> bool:
-        if not choice["limit_answers"]:
-            return True
-
-        # TODO: Correctly handle answers from multiple choice questions (where Answer.answer is a list)
-        answers_for_choice = Answer.objects.filter(
+    def _get_answer_counts_from_others(
+        self, shift: Shift, participation: AbstractParticipation
+    ) -> Counter:
+        # TODO: Also include requested participations?
+        existing_answers = Answer.objects.filter(
             ~models.Q(participation_id=participation.id),
             participation__shift=shift,
+            participation__state=AbstractParticipation.States.CONFIRMED,
             question=self,
-            answer=choice["name"],
-        ).count()
+        ).values_list("answer", flat=True)
 
-        return answers_for_choice < choice["max_answers"]
+        flat_answers = [
+            answer
+            for answers in existing_answers
+            for answer in (answers if isinstance(answers, list) else [answers])
+        ]
+        return Counter(flat_answers)
 
     def _get_available_choice_names(
         self, shift: Shift, participation: AbstractParticipation
     ) -> list[str]:
+        if self.type == self.Type.TEXT:
+            return []
+
         # If the user wants to edit their saved answer, there is no associated shift. In this case, we return all choices
+        if not shift:
+            # pylint: disable=not-an-iterable
+            return [choice["name"] for choice in self.choices]
+
+        answer_counts = self._get_answer_counts_from_others(shift, participation)
+
         # pylint: disable=not-an-iterable
         return [
             choice["name"]
             for choice in self.choices
-            if not shift or self._choice_is_below_limit(choice, participation, shift)
+            if not choice["limit_answers"]
+            or answer_counts.get(choice["name"], 0) < choice["max_answers"]
         ]
 
     def _get_field_classes(self):
