@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% load bootstrap %}
 {% load static %}
-{% load crispy_forms_filters %}
+{% load crispy_forms_tags %}
 {% load i18n %}
 {% load formset_tags %}
 
@@ -46,7 +46,7 @@
                             <li class="list-group-item" data-formset-form>
                                 <div class="row align-items-center">
                                     <div class="col-md-11">
-                                        {{ choice_form.name|as_crispy_field }}
+                                        {% crispy choice_form %}
                                     </div>
                                     <div class="col-md-1">
                                         <button class="btn btn-link" type="button"
@@ -72,7 +72,7 @@
                     <li class="list-group-item" data-formset-form>
                     <div class="row align-items-center">
                     <div class="col-md-11">
-                    {{ form.choices.empty_form.name|as_crispy_field }}
+                    {% crispy form.choices.empty_form %}
                     </div>
                     <div class="col-md-1">
                     <button class="btn btn-link" type="button"
