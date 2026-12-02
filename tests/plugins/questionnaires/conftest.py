@@ -3,6 +3,14 @@ import pytest
 from ephios.plugins.questionnaires.models import Question, Questionnaire, SavedAnswer
 
 
+def unlimited_choices(choices):
+    return [{"name": choice, "limit_answers": False, "max_answers": 0} for choice in choices]
+
+
+def limited_choices(choices):
+    return [{"name": choice, "limit_answers": True, "max_answers": 1} for choice in choices]
+
+
 @pytest.fixture
 def plain_shift(event):
     return event.shifts.first()
@@ -37,7 +45,7 @@ def optional_choice_question():
         question_text="Optional Single Choice Question Text?",
         required=False,
         type=Question.Type.SINGLE,
-        choices=["Choice #1", "Choice #2", "Choice #3"],
+        choices=unlimited_choices(["Choice #1", "Choice #2", "Choice #3"]),
     )
 
 
@@ -48,7 +56,18 @@ def required_choice_question():
         question_text="Required Single Choice Question Text?",
         required=True,
         type=Question.Type.SINGLE,
-        choices=["Choice #1", "Choice #2", "Choice #3"],
+        choices=unlimited_choices(["Choice #1", "Choice #2", "Choice #3"]),
+    )
+
+
+@pytest.fixture
+def required_limited_choice_question():
+    return Question.objects.create(
+        name="Required Single Choice Question",
+        question_text="Required Single Choice Question Text?",
+        required=True,
+        type=Question.Type.SINGLE,
+        choices=limited_choices(["Choice #1", "Choice #2", "Choice #3"]),
     )
 
 
@@ -86,6 +105,15 @@ def shift_with_required_choice_question(plain_shift, required_choice_question):
     questionnaire.save()
 
     return plain_shift, required_choice_question
+
+
+@pytest.fixture
+def shift_with_required_limited_choice_question(plain_shift, required_limited_choice_question):
+    questionnaire = Questionnaire.objects.create(shift=plain_shift)
+    questionnaire.questions.add(required_limited_choice_question)
+    questionnaire.save()
+
+    return plain_shift, required_limited_choice_question
 
 
 @pytest.fixture
