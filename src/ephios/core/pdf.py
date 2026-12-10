@@ -207,7 +207,7 @@ class MultipleShiftEventExporter(EventExport):
 
 
 class EventDetailPDFView(CustomPermissionRequiredMixin, SingleObjectMixin, View):
-    permission_required = "core.view_event"
+    permission_required = "core.change_event"
     model = Event
 
     def get(self, request, *args, **kwargs):
