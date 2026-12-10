@@ -35,6 +35,8 @@
                     <td>
                         {% for event_type in filter.filter_types.all %}
                             <span class="badge badge-eventtype eventtype-{{ event_type.pk }}-color">{{ event_type }}</span>
+                        {% empty %}
+                            <span class="text-muted">{% translate "All" %}</span>
                         {% endfor %}
                     </td>
                     <td>

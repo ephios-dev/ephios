@@ -42,12 +42,9 @@ class EventListQuickFilter(models.Model):
     filter_types = models.ManyToManyField(
         "core.EventType",
         related_name="quick_filters",
-        blank=True,
+        blank=False,
         verbose_name=_("Event types"),
-        help_text=_(
-            "Choose the event types shown when this filter is active. Leave this empty "
-            "to include all event types."
-        ),
+        help_text=_("Choose the event types shown when this filter is active."),
     )
 
     class Meta:

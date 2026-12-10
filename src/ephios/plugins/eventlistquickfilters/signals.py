@@ -46,18 +46,21 @@ def get_filter_template_data(request):
     if not visible_filters:
         return {"filters": [], "active_filter": None}
 
-    filters = []
-
     default_filter = visible_filters.filter(
         default_for_groups__in=request.user.groups.all()
     ).first()
     all_ids = EventType.objects.all().values_list("id", flat=True)
     GET_types = set(request.GET.getlist("types"))
     active_filter = None
+
+    filters = []
     for f in visible_filters:
-        filter_types = set(map(str, f.get_types_ids()))
-        # if no types are given, a potential default filter is active
         used_as_default = f.id == default_filter.id if default_filter else False
+        filter_types = set(map(str, f.get_types_ids()))
+        if not used_as_default and not filter_types:
+            # a filter without types as treated as all filter, and must explicitly list all types if not used as default
+            filter_types = set(map(str, all_ids))
+
         if not GET_types and used_as_default:
             is_active = True
         else:
@@ -68,7 +71,7 @@ def get_filter_template_data(request):
             "label": f.label,
             "is_active": is_active,
             "used_as_default": used_as_default,
-            "activate_types": f.get_types_ids() if not used_as_default else None,
+            "activate_types": filter_types if not used_as_default else None,
             "deactivate_types": all_ids if f.show_all_types_on_deactivation else None,
         })
     return {

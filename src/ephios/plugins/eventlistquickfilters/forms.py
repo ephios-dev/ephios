@@ -1,8 +1,68 @@
 from django import forms
+from django.utils.html import format_html
 from django.utils.translation import gettext_lazy as _
 from django_select2.forms import Select2MultipleWidget
 
 from ephios.plugins.eventlistquickfilters.models import EventListQuickFilter
+
+
+class SelectMultipleCheckboxEmptyWidget(forms.SelectMultiple):
+    """
+    Native multiple select plus a checkbox that allows to explicitly select "no values"
+    """
+
+    def __init__(self, attrs=None, choices=(), *, empty_label=None):
+        self.empty_label = empty_label or _("All")
+        super().__init__(attrs, choices)
+
+    def empty_name(self, name):
+        return f"{name}_empty"
+
+    def use_required_attribute(self, initial):
+        # empty select might be valid if checkbox is ticked
+        return False
+
+    def value_from_datadict(self, data, files, name):
+        if data.get(self.empty_name(name)):
+            return []
+        return super().value_from_datadict(data, files, name) or None
+
+    def render(self, name, value, attrs=None, renderer=None):
+        select = super().render(name, value, attrs, renderer)
+        base_id = (attrs or {}).get("id", "id_" + name)
+        checkbox_id = f"{base_id}_empty"
+        checkbox = forms.CheckboxInput().render(
+            self.empty_name(name),
+            value is not None and not value,  # checked if the value is an empty list
+            attrs={
+                "id": checkbox_id,
+                "class": "form-check-input",
+                "data-disables": base_id,
+            },
+            renderer=renderer,
+        )
+        return format_html(
+            '{}<div class="form-check mt-2">{}<label class="form-check-label" for="{}">{}</label></div>',
+            select,
+            checkbox,
+            checkbox_id,
+            self.empty_label,
+        )
+
+
+class SelectMultipleCheckboxEmptyField(forms.ModelMultipleChoiceField):
+    """
+    A ModelMultipleChoiceField that uses SelectMultipleCheckboxEmptyWidget
+    and interprets an empty list as "all values" when validating a field with blank=False.
+    Still, it will return an empty queryset if the checkbox is ticked.
+    """
+
+    widget = SelectMultipleCheckboxEmptyWidget
+
+    def clean(self, value):
+        if value == []:  # the checkbox was ticked -> skip validation and return an empty queryset
+            return self.queryset.none()
+        return super().clean(value)
 
 
 class EventListQuickFilterForm(forms.ModelForm):
@@ -13,33 +73,6 @@ class EventListQuickFilterForm(forms.ModelForm):
             "visible_for_groups": Select2MultipleWidget,
             "default_for_groups": Select2MultipleWidget,
         }
-
-    def clean(self):
-        cleaned_data = super().clean()
-        self._validate_empty_filter_types_default(cleaned_data)
-        return cleaned_data
-
-    def _validate_empty_filter_types_default(self, cleaned_data):
-        if "filter_types" not in cleaned_data or cleaned_data["filter_types"]:
-            return
-
-        visible_groups = cleaned_data.get("visible_for_groups")
-        default_groups = cleaned_data.get("default_for_groups")
-        if visible_groups is None or default_groups is None:
-            return
-
-        non_default_groups = visible_groups.exclude(pk__in=default_groups.values("pk"))
-        if not non_default_groups.exists():
-            return
-
-        self.add_error(
-            "filter_types",
-            _(
-                "An empty event type selection means all event types, but it must "
-                "be the default for every group that can see this filter. Otherwise, "
-                "it is ambiguous with a potential other default filter, which is "
-                "also identified by an empty selection. To show all event types "
-                "without making this filter the default, select every event type "
-                "instead."
-            ),
-        )
+        field_classes = {
+            "filter_types": SelectMultipleCheckboxEmptyField,
+        }
