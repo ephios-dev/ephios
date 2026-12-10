@@ -186,6 +186,11 @@ class FederatedParticipant(AbstractParticipant):
     def all_participations(self):
         return FederatedParticipation.objects.filter(federated_user=self.federated_user)
 
+    def can_access_event(self, event) -> bool:
+        return FederatedEventShare.objects.filter(
+            event=event, shared_with=self.federated_user.federated_instance_id
+        ).exists()
+
     def reverse_signup_action(self, shift):
         return reverse(
             "federation:shift_signup",

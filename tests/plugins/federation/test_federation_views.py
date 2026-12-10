@@ -71,3 +71,54 @@ def test_federation_add_included_qualifications(django_app, federation, qualific
     })
     user = FederatedUser.objects.get(email="test@localhost")
     assert set(user.qualifications.all()) == {qualifications.rs}
+
+
+def test_federation_signup_is_refused_for_an_unshared_events_shift(
+    django_app, federation, federated_user, federated_event, event_to_next_day, settings
+):
+    host, guest = federation
+    session = import_module(settings.SESSION_ENGINE).SessionStore()
+    session["federation_access_token"] = "token"
+    session["federation_guest_pk"] = guest.pk
+    session["federated_user"] = federated_user.pk
+    session.save()
+    django_app.set_cookie(settings.SESSION_COOKIE_NAME, session.session_key)
+
+    # the shared event's shift is still reachable
+    django_app.get(
+        reverse(
+            "federation:shift_signup",
+            kwargs={"pk": federated_event.shifts.first().pk, "guest": guest.pk},
+        ),
+        status=200,
+    )
+    # a shift of an event not shared with this guest is refused and writes nothing
+    django_app.get(
+        reverse(
+            "federation:shift_signup",
+            kwargs={"pk": event_to_next_day.shifts.first().pk, "guest": guest.pk},
+        ),
+        status=403,
+    )
+    assert not FederatedParticipation.objects.exists()
+
+
+def test_federation_event_detail_is_refused_for_an_unshared_event(
+    django_app, federation, federated_user, federated_event, event_to_next_day, settings
+):
+    host, guest = federation
+    session = import_module(settings.SESSION_ENGINE).SessionStore()
+    session["federation_access_token"] = "token"
+    session["federation_guest_pk"] = guest.pk
+    session["federated_user"] = federated_user.pk
+    session.save()
+    django_app.set_cookie(settings.SESSION_COOKIE_NAME, session.session_key)
+
+    django_app.get(
+        reverse("federation:event_detail", kwargs={"pk": federated_event.pk, "guest": guest.pk}),
+        status=200,
+    )
+    django_app.get(
+        reverse("federation:event_detail", kwargs={"pk": event_to_next_day.pk, "guest": guest.pk}),
+        status=403,
+    )
