@@ -286,9 +286,7 @@ class WorkingHourExportView(CustomPermissionRequiredMixin, View):
         return response
 
 
-class UserProfileWorkingHourExportView(
-    CustomPermissionRequiredMixin, LoginRequiredMixin, DetailView
-):
+class UserProfileWorkingHourExportView(CustomPermissionRequiredMixin, DetailView):
     model = UserProfile
 
     def get_required_permissions(self, request: HttpRequest | None = None) -> list[str]:
