@@ -1,7 +1,11 @@
 import itertools
 
+from django.contrib.contenttypes.models import ContentType
+from django.db import connection
+from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 
+from ephios.core.models import UserProfile
 from ephios.modellogging.log import add_log_recorder
 from ephios.modellogging.models import LogEntry
 from ephios.modellogging.recorders import FixedMessageLogRecorder
@@ -12,6 +16,40 @@ def test_log_view(django_app, event, superuser):
     assert response
     assert event.title in response
     assert LogEntry.objects.count() > 5  # lots of entries for the fixtures
+
+
+def test_log_view_query_count_does_not_grow_with_entries(django_app, event, superuser):
+    LogEntry.objects.all().delete()
+    content_type = ContentType.objects.get_for_model(event)
+
+    def add_entries(count):
+        for _ in range(count):
+            number = UserProfile.objects.count()
+            user = UserProfile.objects.create(
+                display_name=f"Logger {number}",
+                email=f"logger{number}@localhost",
+                date_of_birth="1990-01-01",
+                password="dummy",
+            )
+            LogEntry.objects.create(
+                content_type=content_type,
+                content_object_id=event.pk,
+                attached_to_object_type=content_type,
+                attached_to_object_id=event.pk,
+                user=user,
+                action_type="change",
+            )
+
+    def count_queries():
+        with CaptureQueriesContext(connection) as context:
+            django_app.get(reverse("core:log"), user=superuser, status=200)
+        return len(context)
+
+    add_entries(2)
+    count_queries()  # warm up caches
+    queries_for_two = count_queries()
+    add_entries(18)
+    assert count_queries() == queries_for_two
 
 
 def test_log_for_event(django_app, event, superuser):
