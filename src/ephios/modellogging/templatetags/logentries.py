@@ -2,6 +2,7 @@ import itertools
 
 from django import template
 from django.db import models
+from django.db.models import prefetch_related_objects
 from django.utils.safestring import mark_safe
 
 from ephios.modellogging.log import LOGGED_MODELS
@@ -35,7 +36,12 @@ def visible_logentries(user):
 @register.filter(name="group_logentries")
 def group_logentries(logentries):
     if isinstance(logentries, models.QuerySet):
-        logentries.select_related("user")
+        logentries = list(logentries.select_related("user", "content_type"))
+        # objects of models that are no longer installed cannot be loaded
+        prefetch_related_objects(
+            [entry for entry in logentries if entry.content_type.model_class() is not None],
+            "content_object",
+        )
     yield from (
         list(group)
         for key, group in itertools.groupby(
