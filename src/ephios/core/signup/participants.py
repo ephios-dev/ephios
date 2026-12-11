@@ -75,6 +75,13 @@ class AbstractParticipant:
     def has_qualifications(self, qualifications):
         return frozenset(qualifications) <= frozenset(self.collect_all_qualifications())
 
+    def can_access_event(self, event) -> bool:
+        """
+        Return whether this participant may see and act on shifts of the given event.
+        Denies by default, so participant types have to explicitly grant access.
+        """
+        return False
+
     def reverse_signup_action(self, shift):
         raise NotImplementedError
 
@@ -105,6 +112,9 @@ class LocalUserParticipant(AbstractParticipant):
 
     def all_participations(self):
         return LocalParticipation.objects.filter(user=self.user)
+
+    def can_access_event(self, event) -> bool:
+        return self.user.has_perm("core.view_event", event)
 
     def reverse_signup_action(self, shift):
         return reverse("core:signup_action", kwargs={"pk": shift.pk})
