@@ -16,17 +16,32 @@ class ChoiceForm(forms.Form):
         max_length=100,
     )
     limit_answers = forms.BooleanField(label=_("Limit maximum number of answers"), required=False)
-    max_answers = forms.IntegerField(label="", min_value=0, required=False)
+    max_answers = forms.IntegerField(label="", initial=0, min_value=0, required=False)
 
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
+        max_answers_id = f"{self['max_answers'].auto_id}-collapse"
+        limit_answers = bool(self["limit_answers"].value())
         self.helper = FormHelper()
         self.helper.form_tag = False
         self.helper.layout = Layout(
             Field("name"),
             Row(
-                Div("limit_answers", css_class="col-md-auto"),
-                Div(AppendedText("max_answers", _("answers")), css_class="col-md-6 flex-grow-1"),
+                Div(
+                    Field(
+                        "limit_answers",
+                        data_bs_toggle="collapse",
+                        data_bs_target=f"#{max_answers_id}",
+                        aria_controls=max_answers_id,
+                        aria_expanded=str(limit_answers).lower(),
+                    ),
+                    css_class="col-md-auto",
+                ),
+                Div(
+                    AppendedText("max_answers", _("answers")),
+                    css_id=max_answers_id,
+                    css_class="col-md-6 flex-grow-1 collapse" + (" show" if limit_answers else ""),
+                ),
                 css_class="align-items-center",
             ),
         )
