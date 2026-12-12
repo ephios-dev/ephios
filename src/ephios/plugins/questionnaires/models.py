@@ -67,11 +67,11 @@ class Question(models.Model):
     def _get_answer_counts_from_others(
         self, shift: Shift, participation: AbstractParticipation
     ) -> Counter:
-        # TODO: Also include requested participations?
         existing_answers = Answer.objects.filter(
             ~models.Q(participation_id=participation.id),
+            models.Q(participation__state=AbstractParticipation.States.CONFIRMED)
+            | models.Q(participation__state=AbstractParticipation.States.REQUESTED),
             participation__shift=shift,
-            participation__state=AbstractParticipation.States.CONFIRMED,
             question=self,
         ).values_list("answer", flat=True)
 

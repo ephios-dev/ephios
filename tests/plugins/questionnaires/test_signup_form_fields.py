@@ -146,7 +146,7 @@ def test_dont_show_exhausted_choices(
     assert not response.html.find("input", attrs={"type": "radio", "value": "Choice #1"})
 
 
-def test_requested_participation_doesnt_exhaust_choice(
+def test_requested_participation_exhausts_choice(
     django_app, volunteer, qualified_volunteer, shift_with_required_limited_choice_question
 ):
     shift, question = shift_with_required_limited_choice_question
@@ -160,7 +160,7 @@ def test_requested_participation_doesnt_exhaust_choice(
     response = form.submit(name="signup_choice", value="sign_up").follow()
 
     assert response.status_code == 200
-    assert response.html.find("input", attrs={"type": "radio", "value": "Choice #1"})
+    assert not response.html.find("input", attrs={"type": "radio", "value": "Choice #1"})
 
 
 def test_other_shift_doesnt_exhaust_choice(
