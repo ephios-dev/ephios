@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ephios - Norsk bokmål\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-27 23:07+0100\n"
+"POT-Creation-Date: 2026-12-12 11:50+0100\n"
 "PO-Revision-Date: 2026-10-25 10:43+0000\n"
 "Last-Translator: Laksevåg Røde Kors\n"
 "Language-Team: Norwegian Bokmål\n"
@@ -286,7 +286,7 @@ msgstr "Er du sikker på at du vil slette applikasjonen?"
 #: src/ephios/core/templates/core/userprofile_list.html:120
 #: src/ephios/core/templates/core/userprofile_workinghours.html:68
 #: src/ephios/core/templates/core/workinghours_confirm_delete.html:17
-#: src/ephios/plugins/eventlistquickfilters/templates/eventlistquickfilters/eventlistquickfilter_list.html:49
+#: src/ephios/plugins/eventlistquickfilters/templates/eventlistquickfilters/eventlistquickfilter_list.html:51
 #: src/ephios/plugins/files/templates/files/document_confirm_delete.html:19
 #: src/ephios/plugins/files/templates/files/document_list.html:43
 #: src/ephios/plugins/pages/templates/pages/page_list.html:27
@@ -394,7 +394,7 @@ msgstr "Tilbake"
 #: src/ephios/core/templates/core/shift_form.html:98
 #: src/ephios/core/templates/core/userprofile_list.html:115
 #: src/ephios/core/templates/core/userprofile_workinghours.html:67
-#: src/ephios/plugins/eventlistquickfilters/templates/eventlistquickfilters/eventlistquickfilter_list.html:45
+#: src/ephios/plugins/eventlistquickfilters/templates/eventlistquickfilters/eventlistquickfilter_list.html:47
 #: src/ephios/plugins/files/templates/files/document_list.html:40
 #: src/ephios/plugins/pages/templates/pages/page_list.html:24
 #: src/ephios/plugins/qualification_management/templates/core/qualification_list.html:56
@@ -768,7 +768,6 @@ msgstr ""
 #: src/ephios/core/templates/core/group_list.html:6
 #: src/ephios/core/templates/core/group_list.html:11
 #: src/ephios/core/templates/core/settings/settings_personal_data.html:30
-#: src/ephios/plugins/eventlistquickfilters/templates/eventlistquickfilters/eventlistquickfilter_list.html:23
 msgid "Groups"
 msgstr "Grupper"
 
@@ -4078,8 +4077,8 @@ msgstr ""
 "redigere disse innstillingene."
 
 #: src/ephios/plugins/eventlistquickfilters/apps.py:10
-#: src/ephios/plugins/eventlistquickfilters/models.py:55
-#: src/ephios/plugins/eventlistquickfilters/signals.py:102
+#: src/ephios/plugins/eventlistquickfilters/models.py:52
+#: src/ephios/plugins/eventlistquickfilters/signals.py:105
 msgid "Event List Quick Filters"
 msgstr ""
 
@@ -4087,14 +4086,12 @@ msgstr ""
 msgid "Configure filter presets for the event list and set per-group-defaults."
 msgstr ""
 
-#: src/ephios/plugins/eventlistquickfilters/forms.py:38
-msgid ""
-"An empty event type selection means all event types, but it must be the "
-"default for every group that can see this filter. Otherwise, it is ambiguous "
-"with a potential other default filter, which is also identified by an empty "
-"selection. To show all event types without making this filter the default, "
-"select every event type instead."
-msgstr ""
+#: src/ephios/plugins/eventlistquickfilters/forms.py:15
+#: src/ephios/plugins/eventlistquickfilters/templates/eventlistquickfilters/eventlistquickfilter_list.html:39
+#, fuzzy
+#| msgid "all"
+msgid "All"
+msgstr "alle"
 
 #: src/ephios/plugins/eventlistquickfilters/models.py:12
 #, fuzzy
@@ -4109,6 +4106,7 @@ msgid ""
 msgstr ""
 
 #: src/ephios/plugins/eventlistquickfilters/models.py:21
+#: src/ephios/plugins/eventlistquickfilters/templates/eventlistquickfilters/eventlistquickfilter_list.html:23
 #, fuzzy
 #| msgid "Visible for"
 msgid "Visible to groups"
@@ -4119,6 +4117,7 @@ msgid "These groups can see this filter button."
 msgstr ""
 
 #: src/ephios/plugins/eventlistquickfilters/models.py:28
+#: src/ephios/plugins/eventlistquickfilters/templates/eventlistquickfilters/eventlistquickfilter_list.html:24
 #, fuzzy
 #| msgid "default groups"
 msgid "Default for groups"
@@ -4141,13 +4140,11 @@ msgid ""
 "the user."
 msgstr ""
 
-#: src/ephios/plugins/eventlistquickfilters/models.py:48
-msgid ""
-"Choose the event types shown when this filter is active. Leave this empty to "
-"include all event types."
+#: src/ephios/plugins/eventlistquickfilters/models.py:47
+msgid "Choose the event types shown when this filter is active."
 msgstr ""
 
-#: src/ephios/plugins/eventlistquickfilters/models.py:54
+#: src/ephios/plugins/eventlistquickfilters/models.py:51
 #: src/ephios/plugins/eventlistquickfilters/templates/eventlistquickfilters/eventlistquickfilter_list.html:7
 msgid "Event List Quick Filter"
 msgstr ""
@@ -4156,13 +4153,13 @@ msgstr ""
 msgid "Add Event List Quick Filter"
 msgstr ""
 
-#: src/ephios/plugins/eventlistquickfilters/templates/eventlistquickfilters/eventlistquickfilter_list.html:24
+#: src/ephios/plugins/eventlistquickfilters/templates/eventlistquickfilters/eventlistquickfilter_list.html:25
 #, fuzzy
 #| msgid "Event types"
 msgid "Event Types"
 msgstr "Arrangementstyper"
 
-#: src/ephios/plugins/eventlistquickfilters/templates/eventlistquickfilters/eventlistquickfilter_list.html:25
+#: src/ephios/plugins/eventlistquickfilters/templates/eventlistquickfilters/eventlistquickfilter_list.html:26
 #, fuzzy
 #| msgid "Action"
 msgid "Actions"
@@ -4173,14 +4170,14 @@ msgctxt "no default filter button label"
 msgid "Quick filters"
 msgstr ""
 
-#: src/ephios/plugins/eventlistquickfilters/views.py:42
-#: src/ephios/plugins/eventlistquickfilters/views.py:55
+#: src/ephios/plugins/eventlistquickfilters/views.py:47
+#: src/ephios/plugins/eventlistquickfilters/views.py:60
 #, fuzzy
 #| msgid "Event copied successfully."
 msgid "Event list quick filter saved successfully."
 msgstr "Arrangementet er kopiert."
 
-#: src/ephios/plugins/eventlistquickfilters/views.py:66
+#: src/ephios/plugins/eventlistquickfilters/views.py:71
 #, fuzzy
 #| msgid "Saved answer deleted successfully."
 msgid "Event list quick filter deleted successfully."
