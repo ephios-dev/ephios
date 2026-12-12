@@ -89,6 +89,15 @@ function handleForms(elem) {
             fetchAndReplace();
         }
     });
+
+    // Auto hide/disable for interdependant form fields
+    elem.find("input[data-disables]").each(function () {
+        const $checkbox = $(this);
+        const $select = $(document.getElementById($checkbox.data("disables")));
+        const sync = () => $select.prop("disabled", $checkbox.prop("checked"));
+        $checkbox.on("change", sync);
+        sync(); // initial state
+    });
 }
 
 $(document).ready(function () {

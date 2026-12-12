@@ -23,8 +23,10 @@ class EphiosNotificationMiddleware:
 
     def __call__(self, request):
         response = self.get_response(request)
-        if getattr(request.user, "is_authenticated", False) and (
-            notification_id := request.GET.get(NOTIFICATION_READ_PARAM_NAME)
+        if (
+            hasattr(request, "user")
+            and getattr(request.user, "is_authenticated", False)
+            and (notification_id := request.GET.get(NOTIFICATION_READ_PARAM_NAME))
         ):
             from ephios.core.models import Notification
 
