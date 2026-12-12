@@ -114,7 +114,7 @@ def provide_signup_form_fields(
         else []
     )
     formfields = dict(
-        question.get_signup_form_field(participant, participation) for question in questions
+        question.get_signup_form_field(shift, participant, participation) for question in questions
     )
 
     if any(q.use_saved_answers for q in questions) and isinstance(

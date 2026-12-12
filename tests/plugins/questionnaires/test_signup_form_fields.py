@@ -1,6 +1,7 @@
 from django.urls import reverse
 
-from ephios.core.models.events import AbstractParticipation
+from ephios.core.models.events import AbstractParticipation, LocalParticipation, Shift
+from ephios.plugins.questionnaires.models import Answer
 
 
 def test_no_form_fields_on_plain_shift(django_app, plain_shift, volunteer):
@@ -125,4 +126,59 @@ def test_show_choices(django_app, volunteer, shift_with_required_choice_question
 
     assert response.status_code == 200
     for choice in question.choices:
-        assert response.html.find("input", attrs={"type": "radio", "value": choice})
+        assert response.html.find("input", attrs={"type": "radio", "value": choice["name"]})
+
+
+def test_dont_show_exhausted_choices(
+    django_app, volunteer, qualified_volunteer, shift_with_required_limited_choice_question
+):
+    shift, question = shift_with_required_limited_choice_question
+
+    participation = LocalParticipation.objects.create(
+        shift=shift, user=qualified_volunteer, state=AbstractParticipation.States.CONFIRMED
+    )
+    Answer.objects.create(participation=participation, question=question, answer="Choice #1")
+
+    form = django_app.get(shift.event.get_absolute_url(), user=volunteer).form
+    response = form.submit(name="signup_choice", value="sign_up").follow()
+
+    assert response.status_code == 200
+    assert not response.html.find("input", attrs={"type": "radio", "value": "Choice #1"})
+
+
+def test_requested_participation_exhausts_choice(
+    django_app, volunteer, qualified_volunteer, shift_with_required_limited_choice_question
+):
+    shift, question = shift_with_required_limited_choice_question
+
+    participation = LocalParticipation.objects.create(
+        shift=shift, user=qualified_volunteer, state=AbstractParticipation.States.REQUESTED
+    )
+    Answer.objects.create(participation=participation, question=question, answer="Choice #1")
+
+    form = django_app.get(shift.event.get_absolute_url(), user=volunteer).form
+    response = form.submit(name="signup_choice", value="sign_up").follow()
+
+    assert response.status_code == 200
+    assert not response.html.find("input", attrs={"type": "radio", "value": "Choice #1"})
+
+
+def test_other_shift_doesnt_exhaust_choice(
+    django_app, volunteer, qualified_volunteer, shift_with_required_limited_choice_question
+):
+    shift, question = shift_with_required_limited_choice_question
+
+    other_shift = Shift.objects.get(pk=shift.pk)
+    other_shift.pk = None
+    other_shift.save()
+
+    participation = LocalParticipation.objects.create(
+        shift=other_shift, user=qualified_volunteer, state=AbstractParticipation.States.CONFIRMED
+    )
+    Answer.objects.create(participation=participation, question=question, answer="Choice #1")
+
+    form = django_app.get(shift.event.get_absolute_url(), user=volunteer).forms[0]
+    response = form.submit(name="signup_choice", value="sign_up").follow()
+
+    assert response.status_code == 200
+    assert response.html.find("input", attrs={"type": "radio", "value": "Choice #1"})
