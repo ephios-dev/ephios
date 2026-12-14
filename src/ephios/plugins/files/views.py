@@ -1,9 +1,11 @@
 from django.conf import settings
 from django.contrib.messages.views import SuccessMessageMixin
+from django.core.exceptions import PermissionDenied
 from django.urls import reverse_lazy
 from django.utils.translation import gettext_lazy as _
 from django.views.generic import CreateView, DeleteView, DetailView, ListView, UpdateView
 from guardian.mixins import LoginRequiredMixin
+from guardian.shortcuts import get_objects_for_user
 
 from ephios.core.services.files import redirect_to_file_download
 from ephios.extra.mixins import CustomPermissionRequiredMixin
@@ -15,7 +17,14 @@ class DocumentView(LoginRequiredMixin, DetailView):
     model = Document
 
     def get(self, request, *args, **kwargs):
-        return redirect_to_file_download(self.get_object().file)
+        visible_events = get_objects_for_user(request.user, "core.view_event")
+        file = self.get_object()
+        if not (
+            request.user.has_perm("files.add_document")
+            or file.attached_to.filter(pk__in=visible_events).exists()
+        ):
+            raise PermissionDenied
+        return redirect_to_file_download(file.file)
 
 
 class DocumentListView(CustomPermissionRequiredMixin, ListView):
