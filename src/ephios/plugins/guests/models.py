@@ -119,6 +119,9 @@ class GuestParticipant(AbstractParticipant):
     def all_participations(self):
         return GuestParticipation.objects.filter(guest_user=self.guest_user)
 
+    def can_access_event(self, event) -> bool:
+        return self.guest_user.event_id == event.pk
+
     def reverse_signup_action(self, shift):
         return reverse(
             "guests:signup_action",
