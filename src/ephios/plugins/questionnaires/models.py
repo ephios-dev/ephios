@@ -2,6 +2,7 @@ from collections import Counter
 
 from django import forms
 from django.db import models
+from django.db.models import Q
 from django.utils.html import escape, format_html
 from django.utils.text import slugify
 from django.utils.translation import gettext_lazy as _
@@ -68,9 +69,9 @@ class Question(models.Model):
         self, shift: Shift, participation: AbstractParticipation
     ) -> Counter:
         existing_answers = Answer.objects.filter(
-            ~models.Q(participation_id=participation.id),
-            models.Q(participation__state=AbstractParticipation.States.CONFIRMED)
-            | models.Q(participation__state=AbstractParticipation.States.REQUESTED),
+            ~Q(participation_id=participation.id),
+            Q(participation__state=AbstractParticipation.States.CONFIRMED)
+            | Q(participation__state=AbstractParticipation.States.REQUESTED),
             participation__shift=shift,
             question=self,
         ).values_list("answer", flat=True)
