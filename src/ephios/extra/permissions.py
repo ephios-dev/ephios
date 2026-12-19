@@ -180,16 +180,34 @@ class PermissionFormMixin:
 
     def save(self, commit=True):
         target = super().save(commit)
-        to_remove = []
-        to_assign = []
+        to_remove = set()
+        to_assign = set()
         for key, field in self.fields.items():
             if isinstance(field, PermissionField):
                 if self.cleaned_data[key]:
-                    to_assign.append(field)
+                    to_assign.update(field.permission_set)
                 else:
-                    to_remove.append(field)
-        for field in to_remove:
-            field.remove_permissions(target)
-        for field in to_assign:
-            field.assign_permissions(target)
+                    to_remove.update(field.permission_set)
+        # a permission shared by a checked and an unchecked field stays assigned
+        to_remove -= to_assign
+        if isinstance(target, get_user_model()):
+            permissions = target.user_permissions
+        else:
+            permissions = target.permissions
+        if to_remove:
+            permissions.remove(*_get_existing_permissions(to_remove))
+        if to_assign:
+            permissions.add(*_get_existing_permissions(to_assign))
         return target
+
+
+def _get_existing_permissions(qualified_names):
+    found = list(
+        get_permissions_from_qualified_names(qualified_names).select_related("content_type")
+    )
+    missing = set(qualified_names) - {
+        f"{permission.content_type.app_label}.{permission.codename}" for permission in found
+    }
+    if missing:
+        raise Permission.DoesNotExist(f"Permissions not found: {', '.join(sorted(missing))}")
+    return found
