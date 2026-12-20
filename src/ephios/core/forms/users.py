@@ -306,6 +306,7 @@ class UserProfileForm(PermissionFormMixin, ModelForm):
     field_order = [
         "email",
         "display_name",
+        "pronouns",
         "date_of_birth",
         "phone",
         "groups",
@@ -318,6 +319,7 @@ class UserProfileForm(PermissionFormMixin, ModelForm):
         fields = [
             "email",
             "display_name",
+            "pronouns",
             "date_of_birth",
             "phone",
             "is_active",
@@ -489,7 +491,7 @@ class UserNotificationPreferenceForm(Form):
 class UserOwnDataForm(ModelForm):
     class Meta:
         model = UserProfile
-        fields = ["preferred_language"]
+        fields = ["pronouns", "preferred_language"]
 
 
 class OIDCDiscoveryForm(Form):

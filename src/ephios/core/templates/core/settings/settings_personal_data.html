@@ -18,6 +18,8 @@
             <dl class="row">
                 <dt class="col-lg-3">{% translate "Name" %}</dt>
                 <dd class="col-lg-9">{{ userprofile.display_name }}</dd>
+                <dt class="col-lg-3">{% translate "Pronouns" %}</dt>
+                <dd class="col-lg-9">{{ userprofile.pronouns|default_if_none:"" }}</dd>
                 <dt class="col-lg-3">{% translate "E-Mail address" %}</dt>
                 <dd class="col-lg-9">{{ userprofile.email }}</dd>
                 <dt class="col-lg-3">{% translate "Date of birth" %}</dt>
@@ -52,7 +54,7 @@
             </ul>
         </div>
     </div>
-    <h3>{% translate "Language" %}</h3>
+    <h3>{% translate "Pronouns and language" %}</h3>
     <form method="post">
         {% csrf_token %}
         {{ form|crispy }}
