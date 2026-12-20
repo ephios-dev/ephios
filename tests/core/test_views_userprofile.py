@@ -304,3 +304,42 @@ class TestUserProfileView:
         ).form
 
         assert "disabled" in form.fields["email"][0].attrs
+
+
+class TestUserPronouns:
+    def test_pronouns_default_empty(self, volunteer):
+        assert not volunteer.pronouns
+
+    def test_user_can_set_own_pronouns(self, django_app, volunteer):
+        form = django_app.get(reverse("core:settings_personal_data"), user=volunteer).form
+        form["pronouns"] = "they/them"
+        response = form.submit()
+        assert response.status_code == 302
+        volunteer.refresh_from_db()
+        assert volunteer.pronouns == "they/them"
+
+    def test_pronouns_displayed_on_personal_data_page(self, django_app, volunteer):
+        volunteer.pronouns = "she/her"
+        volunteer.save()
+        response = django_app.get(reverse("core:settings_personal_data"), user=volunteer)
+        assert response.html.find("dd", string="she/her")
+
+    def test_pronouns_editable_in_userprofile_form(self, django_app, groups, manager, volunteer):
+        form = django_app.get(
+            reverse("core:userprofile_edit", kwargs={"pk": volunteer.id}), user=manager
+        ).form
+        form["pronouns"] = "he/him"
+        response = form.submit()
+        assert response.status_code == 302
+        volunteer.refresh_from_db()
+        assert volunteer.pronouns == "he/him"
+
+    def test_pronouns_can_be_cleared(self, django_app, volunteer):
+        volunteer.pronouns = "they/them"
+        volunteer.save()
+        form = django_app.get(reverse("core:settings_personal_data"), user=volunteer).form
+        form["pronouns"] = ""
+        response = form.submit()
+        assert response.status_code == 302
+        volunteer.refresh_from_db()
+        assert not volunteer.pronouns

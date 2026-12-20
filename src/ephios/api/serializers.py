@@ -115,6 +115,7 @@ class UserProfileSerializer(ModelSerializer):
         fields = [
             "id",
             "display_name",
+            "pronouns",
             "date_of_birth",
             "email",
             "qualifications",
