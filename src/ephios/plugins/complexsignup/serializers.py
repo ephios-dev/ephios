@@ -50,7 +50,7 @@ class BulkUpdateListSerializer(serializers.ListSerializer):
         # Perform creations and updates.
         ret = []
         for object_id, data in data_mapping.items():
-            obj = object_mapping.get(object_id, None)
+            obj = object_mapping.get(object_id)
             if obj is None:
                 obj = self.child.create(data.copy())
             else:

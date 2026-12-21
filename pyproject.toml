@@ -116,9 +116,10 @@ preview = true
 [tool.ruff.lint]
 preview = true
 ignore = [
-    "RUF012", # mutable default value for class attribute: common in django migrations
-    "C408", # unneccassary call to dict(): we like to use dict() for readability in some cases
-    "RUF059",  # unpacked variable is never used/prefix in underscore: we decided a full name is fine for unpacking
+    "mutable-class-default", # mutable default value for class attribute: common in django migrations
+    "unnecessary-collection-call", # unneccassary call to dict(): we like to use dict() for readability in some cases
+    "unused-unpacked-variable",  # unpacked variable is never used/prefix in underscore: we decided a full name is fine for unpacking
+    "noqa-comments",  # we also use other linters and need to be able to disable them with # noqa
 ]
 
 [tool.pylint.messages_control]
