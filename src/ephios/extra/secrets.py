@@ -6,7 +6,7 @@ from django.utils.crypto import get_random_string
 
 def django_secret_from_file(path: str):
     if os.path.exists(path):
-        with open(path, "r", encoding="utf8") as f:
+        with open(path, encoding="utf8") as f:
             return f.read().strip()
     chars = string.ascii_letters + string.digits + string.punctuation
     secret = get_random_string(50, chars)

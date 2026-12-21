@@ -153,7 +153,7 @@ class GroupForm(PermissionFormMixin, ModelForm):
         fields = ["name"]
 
     def __init__(self, **kwargs):
-        if (group := kwargs.get("instance", None)) is not None:
+        if (group := kwargs.get("instance")) is not None:
             kwargs["initial"] = {
                 "users": group.user_set.all(),
                 "publish_event_for_group": get_objects_for_group(
@@ -286,12 +286,14 @@ class UserProfileForm(PermissionFormMixin, ModelForm):
         if self.instance.pk is not None and not (
             request.user.is_staff  # staff user can change email
             or self.instance == request.user  # user can change own email
-            or not self.instance.is_staff
-            and (  # if modifying a non-staff user
-                # users that can modify groups can change email
-                request.user.has_perm("auth.change_group")
-                # or the modified user is not in a group that the modifying user is not in
-                or set(request.user.groups.all()) >= set(self.instance.groups.all())
+            or (
+                not self.instance.is_staff
+                and (  # if modifying a non-staff user
+                    # users that can modify groups can change email
+                    request.user.has_perm("auth.change_group")
+                    # or the modified user is not in a group that the modifying user is not in
+                    or set(request.user.groups.all()) >= set(self.instance.groups.all())
+                )
             )
         ):
             self.fields["email"].disabled = True

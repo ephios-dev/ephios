@@ -65,7 +65,7 @@ class EventForm(forms.ModelForm):
     def __init__(self, **kwargs):
         user = kwargs.pop("user")
         can_publish_for_groups = get_objects_for_user(user, "publish_event_for_group", klass=Group)
-        if (event := kwargs.get("instance", None)) is not None and event.id:
+        if (event := kwargs.get("instance")) is not None and event.id:
             self.eventtype = event.type
             responsible_users = get_users_with_perms(
                 event, only_with_perms_in=["change_event"], with_group_users=False
