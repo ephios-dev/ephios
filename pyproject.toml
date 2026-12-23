@@ -6,7 +6,7 @@ authors = [
     { name = "Julian Baumann", email = "julian@ephios.de" },
     { name = "Felix Rindt", email = "felix@ephios.de" },
 ]
-requires-python = ">=3.11,<4"
+requires-python = ">=3.11.5,<4"  # python3.11 has end of life 2027-10
 readme = "README.md"
 license = "MIT"
 
