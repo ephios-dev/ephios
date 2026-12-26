@@ -1,8 +1,12 @@
+from django.core.exceptions import PermissionDenied
 from django.views import View
 from django.views.generic.detail import SingleObjectMixin
 
 from ephios.core.models import Shift
-from ephios.core.signup.participants import get_nonlocal_participant_from_request
+from ephios.core.signup.participants import (
+    AbstractParticipant,
+    get_nonlocal_participant_from_request,
+)
 from ephios.core.signup.views import SignupView
 from ephios.extra.mixins import CustomPermissionRequiredMixin
 
@@ -17,11 +21,15 @@ class BaseShiftActionView(SingleObjectMixin, View):
     model = Shift
 
     def dispatch(self, request, *args, **kwargs):
-        return SignupView.as_view(shift=self.get_object())(
-            request, *args, **{**kwargs, "participant": self.get_participant()}
+        shift = self.get_object()
+        participant = self.get_participant()
+        if not participant.can_access_event(shift.event):
+            raise PermissionDenied
+        return SignupView.as_view(shift=shift)(
+            request, *args, **{**kwargs, "participant": participant}
         )
 
-    def get_participant(self):
+    def get_participant(self) -> AbstractParticipant:
         raise NotImplementedError
 
 
