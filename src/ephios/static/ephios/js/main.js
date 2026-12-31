@@ -126,6 +126,21 @@ $(document).ready(function () {
         $('#unloading-spinner').addClass("d-none");
     });
 
+    // submit forms marked with data-submit-once only once, e.g. when the button is clicked repeatedly
+    document.querySelectorAll("form[data-submit-once]").forEach(form => {
+        let submitted = false;
+        form.addEventListener("submit", (event) => {
+            if (submitted) {
+                event.preventDefault();
+            }
+            submitted = true;
+        });
+        // the page can be restored as it was when navigating back, so allow submitting again
+        window.addEventListener("pageshow", () => {
+            submitted = false;
+        });
+    });
+
     if ($("body").data("pwa-network") === "offline") {
         // disable all forms and post buttons
         $("form").find("input, [type='submit'], select, textarea").prop("disabled", true);
