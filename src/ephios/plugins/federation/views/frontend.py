@@ -4,6 +4,7 @@ from urllib.parse import urljoin
 import requests
 from django.contrib import messages
 from django.contrib.messages.views import SuccessMessageMixin
+from django.core.exceptions import PermissionDenied
 from django.db import transaction
 from django.db.models import Prefetch
 from django.shortcuts import get_object_or_404, redirect
@@ -14,7 +15,6 @@ from django.views.generic import CreateView, DeleteView, DetailView, FormView, T
 from dynamic_preferences.registries import global_preferences_registry
 from guardian.mixins import LoginRequiredMixin
 from requests import HTTPError, JSONDecodeError, ReadTimeout
-from rest_framework.exceptions import PermissionDenied
 
 from ephios.api.models import Application
 from ephios.core.models import AbstractParticipation, Event
@@ -23,7 +23,6 @@ from ephios.extra.auth import access_exempt
 from ephios.extra.mixins import StaffRequiredMixin
 from ephios.plugins.federation.forms import InviteCodeForm, RedeemInviteCodeForm
 from ephios.plugins.federation.models import (
-    FederatedEventShare,
     FederatedGuest,
     FederatedHost,
     FederatedUser,
@@ -89,7 +88,7 @@ class CheckFederatedAccessTokenMixin:
             return FederatedUser.objects.get(
                 pk=self.request.session["federated_user"]
             ).as_participant()
-        except FederatedUser.DoesNotExist as e:
+        except (KeyError, FederatedUser.DoesNotExist) as e:
             raise PermissionDenied from e
 
 
@@ -118,14 +117,9 @@ class FederatedEventDetailView(CheckFederatedAccessTokenMixin, DetailView):
 
     def get_object(self, queryset=None):
         obj = super().get_object(queryset)
-        try:
-            FederatedEventShare.objects.get(
-                event=obj,
-                shared_with__in=[FederatedGuest.objects.get(pk=self.kwargs["guest"])],
-            )
-        except (KeyError, FederatedEventShare.DoesNotExist, FederatedGuest.DoesNotExist) as exc:
+        if not self.get_participant().can_access_event(obj):
             self.request.session.flush()
-            raise PermissionDenied from exc
+            raise PermissionDenied
         return obj
 
 

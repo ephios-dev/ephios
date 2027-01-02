@@ -98,3 +98,39 @@ def test_redirect_for_logged_in_users(django_app, event, volunteer):
             user=volunteer,
         ).follow()
     )
+
+
+def test_guest_signup_is_refused_for_another_events_shift(django_app, event, event_to_next_day):
+    preferences = global_preferences_registry.manager()
+    preferences["general__enabled_plugins"] = [
+        "ephios.plugins.baseshiftstructures",
+        "ephios.plugins.guests",
+    ]
+    share = EventGuestShare.objects.create(event=event, active=True)
+    response = django_app.get(share.url, status=200)
+    response.form["display_name"] = "Carlson Carlsen"
+    response.form["email"] = "guest@localhost"
+    response.form["date_of_birth"] = "2000-01-01"
+    response.form.submit().follow()
+    guest = GuestUser.objects.get()
+
+    # the guest's own event is still reachable
+    django_app.get(
+        reverse(
+            "guests:signup_action",
+            kwargs={"guest_access_token": guest.access_token, "pk": event.shifts.first().pk},
+        ),
+        status=200,
+    )
+    # a shift of an event the guest has no share for is refused and writes nothing
+    django_app.get(
+        reverse(
+            "guests:signup_action",
+            kwargs={
+                "guest_access_token": guest.access_token,
+                "pk": event_to_next_day.shifts.first().pk,
+            },
+        ),
+        status=403,
+    )
+    assert not GuestParticipation.objects.exists()
